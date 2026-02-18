@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Agenda Web</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        h1 {
+            text-align: center;
+        }
+        form {
+            margin-bottom: 20px;
+        }
+        input {
+            padding: 10px;
+            margin: 8px;
+        }
+        button {
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Agenda Web</h1>
+
+<form id="formAgenda">
+    <input type="text" id="nombre" placeholder="Nombre" required>
+    <input type="text" id="apellido" placeholder="Apellido" required>
+    <input type="text" id="telefono" placeholder="Teléfon0" required>
+    <button type="submit">Agregar Contacto</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Apellido</th>
+            <th>Teléfono</th>
+        </tr>
+    </thead>
+    <tbody id="tablaContactos">
+    </tbody>
+</table>
+
+<script>
+    const url = "http://www.raydelto.org/agenda.php";
+
+    document.addEventListener("DOMContentLoaded", obtenerContactos);
+
+    function obtenerContactos() {
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                const tabla = document.getElementById("tablaContactos");
+                tabla.innerHTML = "";
+
+                data.forEach(contacto => {
+                    tabla.innerHTML += `
+                        <tr>
+                            <td>${contacto.nombre}</td>
+                            <td>${contacto.apellido}</td>
+                            <td>${contacto.telefono}</td>
+                        </tr>
+                    `;
+                });
+            })
+            .catch(error => console.error("Error:", error));
+    }
+
+    document.getElementById("formAgenda").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const nombre = document.getElementById("nombre").value;
+        const apellido = document.getElementById("apellido").value;
+        const telefono = document.getElementById("telefono").value;
+
+        fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                nombre: nombre,
+                apellido: apellido,
+                telefono: telefono
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            alert("Contacto agregado correctamente");
+            obtenerContactos();
+            document.getElementById("formAgenda").reset();
+        })
+        .catch(error => console.error("Error:", error));
+    });
+</script>
+
+</body>
+</html>
